@@ -10,7 +10,7 @@ import authMiddleware from "../middlewares/authMiddleware.js";
 const router = express.Router();
 
 router.post("/addProject", authMiddleware, addProject);
-router.get("/AllProjects", getAllProjects);
+router.get("/allProjects", getAllProjects);
 router.get("/getproject/:projectId", getProject);
 router.post("/project/like/:projectId", authMiddleware, likeProject);
 

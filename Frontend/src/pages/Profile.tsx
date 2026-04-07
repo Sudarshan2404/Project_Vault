@@ -1,12 +1,13 @@
-import Vertnav from "../components/Vertnav";
+import Vertnav from "../components/Vertnav.tsx";
+import SideExplorer from "../components/Sideexplorer.tsx";
 import useAuth from "../hooks/Useauth";
 import novice from "../assets/Banners/NOVICE.png";
-import { Link} from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useState } from "react";
 
 const Profile = () => {
   const { user } = useAuth();
-  const [seepp, setSeepp] = useState(false)
+  const [seepp, setSeepp] = useState(false);
   return (
     <>
       {seepp && (
@@ -25,7 +26,7 @@ const Profile = () => {
           </div>
         </div>
       )}
-      <div className="w-screen bg-black/70 h-[40px] md:hidden absolute flex z-1 items-center mb-1s">
+      <div className="w-screen h-[40px] md:hidden absolute flex z-1 items-center mb-1s">
         <Link
           className="text-white pl-1 flex items-center text-4xl Roboto"
           to="/"
@@ -38,7 +39,7 @@ const Profile = () => {
       <div className="w-screen min-h-screen  flex bg-[#01001F] relative overflow-x-hidden">
         <Vertnav />
         <div className="w-full min-h-screen text-white md:ml-72.5">
-          <div className="flex flex-col w-full md:max-w-[70%] relative">
+          <div className="flex flex-col w-full lg:max-w-[70%] relative">
             <div className="w-full">
               <img
                 src={novice}
@@ -61,13 +62,21 @@ const Profile = () => {
                   </div>
                 </button>
                 <div className="flex flex-col text-white Roboto mr-[-50px] px-3">
-                  <h1 className="font-semibold text-xl md:text-2xl text-left">
-                    {user?.name}
-                  </h1>
-                  <h2 className="font-semibold text-white text-[16px] mb-2 text-left mt-0.5">
-                    @{user?.username}
-                  </h2>
-                  <div className="flex gap-8 md:gap-15">
+                  <div className="flex flex-col mb-2">
+                    <h1 className="font-semibold text-xl md:text-2xl text-left">
+                      {user?.name}
+                    </h1>
+                    <h2 className="font-semibold text-gray-600 text-[16px] text-left">
+                      @{user?.username}
+                    </h2>
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                    <h4 className="text-white text-[17px] Roboto text-left tracking-[1px]">
+                      {user?.bio}
+                    </h4>
+                  </div>
+                  <div className="flex gap-8 md:gap-15 mt-2">
                     <h3 className="text-[18px] md:text-[22px] Roboto text-center gap-1 flex items-center">
                       0
                       <span className="text-[#474AAF] text-[15px] md:text-[17px] font-semibold text-center">
@@ -87,14 +96,9 @@ const Profile = () => {
                       </span>
                     </h3>
                   </div>
-                  <div className="flex flex-col gap-2">
-                    <h4 className="text-white text-[16px] Roboto md:text-[18px] text-left tracking-[1px]">
-                      {user?.bio}
-                    </h4>
-                  </div>
                 </div>
               </div>
-              <div className="w-full flex justify-end py-2 px-2 z-1">
+              <div className="w-full flex justify-end py-2 z-1">
                 <button
                   onClick={() => alert("HEllo mf")}
                   className="text-[14px] md:text-[18px] py-1.5 md:py-2 px-5 cursor-pointerfont-medium border-1 border-[#474AAf] rounded-full hover:bg-[#020031]"
@@ -104,6 +108,9 @@ const Profile = () => {
               </div>
             </div>
           </div>
+        </div>
+        <div className="hidden">
+          <SideExplorer />
         </div>
       </div>
     </>

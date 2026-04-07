@@ -24,7 +24,7 @@ app.use(
   cors({
     origin: ["http://localhost:5173", "http://192.168.0.100:5173"],
     credentials: true,
-  })
+  }),
 );
 
 app.use(cookieParser());
@@ -34,7 +34,7 @@ app.use(
   fileUpload({
     useTempFiles: true,
     tempFileDir: "./tmp/",
-  })
+  }),
 );
 
 app.get("/", (req, res) => {
@@ -51,15 +51,15 @@ app.use("/api/media", mediaRoute);
 app.use("/api/projects", Projectroute);
 app.use("/api/updateprofile", updateProfileRoutes);
 
-// app.listen(port, () => {
-//   console.log(`Server running on http://localhost:${port}`);
-// });
+app.listen(port, () => {
+  console.log(`Server running on http://localhost:${port}`);
+});
 
 const options = {
   key: fs.readFileSync("./certs/server.key"),
   cert: fs.readFileSync("./certs/server.cert"),
 };
 
-https.createServer(options, app).listen(port, () => {
-  console.log(`Server running on https://192.168.0.100:${port}`);
-});
+// https.createServer(options, app).listen(port, () => {
+//   console.log(`Server running on https://192.168.0.100:${port}`);
+// });
