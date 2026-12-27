@@ -1,119 +1,246 @@
-import Vertnav from "../components/Vertnav.tsx";
-import SideExplorer from "../components/Sideexplorer.tsx";
-import useAuth from "../hooks/Useauth";
-import novice from "../assets/Banners/NOVICE.png";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { useState } from "react";
+import novice from "../assets/Banners/NOVICE.png";
+import Layout from "../components/Layout";
+import Loader from "../components/Loader";
+import ProjectCard from "../components/ProjectCard";
+import useAuth from "../hooks/Useauth";
+import useProjects from "../hooks/useProjects";
+import { DEFAULT_AVATAR, handleImageError } from "../lib/utils";
 
 const Profile = () => {
   const { user } = useAuth();
+  const {
+    ownProjects,
+    isLoading,
+    error,
+    likingIds,
+    toggleLike,
+    fetchProjects,
+  } = useProjects();
   const [seepp, setSeepp] = useState(false);
+
+  const avatar = user?.avtar?.trim() || DEFAULT_AVATAR;
+  const followersCount = user?.followers?.length ?? 0;
+  const followingCount = user?.following?.length ?? 0;
+
+  useEffect(() => {
+    if (!seepp) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSeepp(false);
+    };
+    const previousOverflow = document.body.style.overflow;
+
+    document.addEventListener("keydown", handleKeyDown);
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [seepp]);
+
   return (
-    <>
+    <Layout>
       {seepp && (
-        <div className="w-screen h-screen md:w-screen md:h-screen absolute z-20 flex">
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Profile picture preview"
+        >
           <div
+            className="absolute inset-0 bg-black/80"
             onClick={() => setSeepp(false)}
-            className="absolute bg-black w-full h-full opacity-70"
-          ></div>
-          <div className="items-start z-50 text-xl m-10"></div>
-          <div className="w-full h-full flex items-center justify-center content-between">
-            <img
-              src={user?.avtar}
-              alt="User Profile"
-              className="w-60 h-60 md:w-80 md:h-80 rounded-full opacity-100 border-2 object-cover border-[#4f53b9] z-30"
-            />
-          </div>
+          />
+          <button
+            type="button"
+            onClick={() => setSeepp(false)}
+            className="absolute right-4 top-4 z-10 rounded-full border border-gray-700 bg-[#14132b] p-2 text-gray-300 transition-colors hover:text-white"
+            aria-label="Close profile picture preview"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+          <img
+            src={avatar}
+            onError={handleImageError}
+            alt="User profile"
+            className="relative z-[100] h-60 w-60 rounded-full border-2 border-[#4f53b9] object-cover opacity-100 shadow-2xl md:h-80 md:w-80"
+          />
         </div>
       )}
-      <div className="w-screen h-[40px] md:hidden absolute flex z-1 items-center mb-1s">
-        <Link
-          className="text-white pl-1 flex items-center text-4xl Roboto"
-          to="/"
-        >
-          <p className="text-[18px]">
-            <span className="text-2xl">&larr;</span> Profile
-          </p>
-        </Link>
-      </div>
-      <div className="w-screen min-h-screen  flex bg-[#01001F] relative overflow-x-hidden">
-        <Vertnav />
-        <div className="w-full min-h-screen text-white md:ml-72.5">
-          <div className="flex flex-col w-full lg:max-w-[70%] relative">
-            <div className="w-full">
-              <img
-                src={novice}
-                alt="Novice Banner"
-                className="w-full h-[180px] md:h-[200px] object-cover"
-              />
-            </div>
-            <div className="flex w-full">
-              <div className="flex flex-col w-full h-full gap-2 absolute top-35 md:top-38">
-                <button
-                  onClick={() => setSeepp(true)}
-                  className="cursor-pointer"
-                >
-                  <div className="flex md:px-5 px-1">
-                    <img
-                      className="w-[120px] h-[120px] md:w-[140px] md:h-[140px] rounded-full border-3 border-[#4f53b9]"
-                      src={user?.avtar}
-                      alt="Profile picture"
-                    />
-                  </div>
-                </button>
-                <div className="flex flex-col text-white Roboto mr-[-50px] px-3">
-                  <div className="flex flex-col mb-2">
-                    <h1 className="font-semibold text-xl md:text-2xl text-left">
-                      {user?.name}
-                    </h1>
-                    <h2 className="font-semibold text-gray-600 text-[16px] text-left">
-                      @{user?.username}
-                    </h2>
-                  </div>
 
-                  <div className="flex flex-col gap-2">
-                    <h4 className="text-white text-[17px] Roboto text-left tracking-[1px]">
-                      {user?.bio}
-                    </h4>
-                  </div>
-                  <div className="flex gap-8 md:gap-15 mt-2">
-                    <h3 className="text-[18px] md:text-[22px] Roboto text-center gap-1 flex items-center">
-                      0
-                      <span className="text-[#474AAF] text-[15px] md:text-[17px] font-semibold text-center">
-                        Projects
-                      </span>
-                    </h3>
-                    <h3 className="text-[18px] md:text-[22px] Roboto text-center gap-1 flex items-center">
-                      {user?.followers.length}
-                      <span className="text-[#474AAF] text-[15px] md:text-[17px] font-semibold text-center">
-                        followers
-                      </span>
-                    </h3>
-                    <h3 className="text-[18px] md:text-[22px] Roboto text-center gap-1 flex items-center">
-                      {user?.following.length}
-                      <span className="text-[#474AAF] text-[15px] md:text-[17px] font-semibold text-center">
-                        following
-                      </span>
-                    </h3>
-                  </div>
-                </div>
+      <div className="w-full">
+        <div className="relative w-full">
+          <img
+            src={novice}
+            alt="Profile banner"
+            className="h-40 w-full object-cover md:h-56"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#01001F] via-transparent to-transparent" />
+        </div>
+
+        <div className="relative mx-auto w-full max-w-5xl px-4 pb-14 md:px-8">
+          <div className="-mt-14 flex flex-col gap-4 md:-mt-16 md:flex-row md:items-end md:justify-between">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+              <button
+                type="button"
+                onClick={() => setSeepp(true)}
+                className="w-fit shrink-0 cursor-pointer rounded-full"
+                aria-label="View profile picture in full size"
+              >
+                <img
+                  className="h-28 w-28 rounded-full border-[3px] border-[#4f53b9] bg-[#14132b] object-cover shadow-xl md:h-36 md:w-36"
+                  src={avatar}
+                  onError={handleImageError}
+                  alt="Profile picture"
+                />
+              </button>
+              <div className="pb-1">
+                <h1 className="Roboto text-2xl font-semibold text-white md:text-3xl">
+                  {user?.name}
+                </h1>
+                <h2 className="mt-0.5 text-base font-semibold text-gray-500">
+                  @{user?.username}
+                </h2>
               </div>
-              <div className="w-full flex justify-end py-2 z-1">
-                <button
-                  onClick={() => alert("HEllo mf")}
-                  className="text-[14px] md:text-[18px] py-1.5 md:py-2 px-5 cursor-pointerfont-medium border-1 border-[#474AAf] rounded-full hover:bg-[#020031]"
-                >
-                  Edit Profile
-                </button>
+            </div>
+
+            <div className="md:pb-2">
+              <Link
+                to="/profile/edit"
+                className="inline-flex items-center rounded-full border border-[#474AAF] px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-[#020031] md:text-base"
+              >
+                Edit Profile
+              </Link>
+            </div>
+          </div>
+
+          <div className="mt-5 flex flex-col gap-4">
+            {user?.bio?.trim() ? (
+              <p className="Roboto max-w-2xl whitespace-pre-line text-left text-[15px] leading-relaxed tracking-wide text-gray-100 md:text-base">
+                {user.bio}
+              </p>
+            ) : (
+              <p className="max-w-2xl text-sm italic text-gray-500">
+                No bio yet. Add one in Edit Profile so people know what you
+                build.
+              </p>
+            )}
+
+            <div className="flex flex-wrap items-center gap-6 md:gap-10">
+              <div className="flex items-baseline gap-1.5">
+                <span className="Roboto text-xl font-semibold text-white md:text-2xl">
+                  {isLoading ? "—" : ownProjects.length}
+                </span>
+                <span className="text-sm font-semibold text-[#6f73e8] md:text-base">
+                  Projects
+                </span>
+              </div>
+              <div className="flex items-baseline gap-1.5">
+                <span className="Roboto text-xl font-semibold text-white md:text-2xl">
+                  {followersCount}
+                </span>
+                <span className="text-sm font-semibold text-[#6f73e8] md:text-base">
+                  followers
+                </span>
+              </div>
+              <div className="flex items-baseline gap-1.5">
+                <span className="Roboto text-xl font-semibold text-white md:text-2xl">
+                  {followingCount}
+                </span>
+                <span className="text-sm font-semibold text-[#6f73e8] md:text-base">
+                  following
+                </span>
               </div>
             </div>
           </div>
-        </div>
-        <div className="hidden">
-          <SideExplorer />
+
+          <section className="mt-10">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#23223a] pb-3">
+              <h2 className="Roboto text-lg font-semibold text-white">
+                My Projects
+              </h2>
+              <Link
+                to="/projects/new"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#4345A6] px-4 py-1.5 text-sm font-medium text-[#c5c7ff] transition-colors hover:bg-[#4345A6]/20 hover:text-white"
+              >
+                <span aria-hidden="true">+</span> Share Project
+              </Link>
+            </div>
+
+            {isLoading && (
+              <Loader
+                message="Loading your projects..."
+                color="border-[#6b6ef0]"
+              />
+            )}
+
+            {!isLoading && error && (
+              <div className="mt-6 rounded-2xl border border-red-900/60 bg-red-950/20 p-6 text-center">
+                <h3 className="text-base font-semibold text-white">
+                  Couldn't load your projects
+                </h3>
+                <p className="mt-1 text-sm text-gray-400">{error}</p>
+                <button
+                  type="button"
+                  onClick={() => fetchProjects()}
+                  className="mt-4 rounded-xl border border-[#4345A6] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#4345A6]/20"
+                >
+                  Try again
+                </button>
+              </div>
+            )}
+
+            {!isLoading && !error && ownProjects.length === 0 && (
+              <div className="mt-6 flex flex-col items-center rounded-2xl border border-dashed border-[#343346] bg-[#14132b] px-6 py-12 text-center">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#4345A6]/20 text-xl">
+                  📦
+                </div>
+                <h3 className="mt-3 text-lg font-semibold text-white">
+                  No projects yet
+                </h3>
+                <p className="mt-1 max-w-sm text-sm text-gray-400">
+                  Share your first project so others can discover what you're
+                  building.
+                </p>
+                <Link
+                  to="/projects/new"
+                  className="mt-4 rounded-xl bg-[#4345A6] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#4f52c4]"
+                >
+                  Share a project
+                </Link>
+              </div>
+            )}
+
+            {!isLoading && !error && ownProjects.length > 0 && (
+              <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
+                {ownProjects.map((project) => (
+                  <ProjectCard
+                    key={project._id}
+                    project={project}
+                    onToggleLike={toggleLike}
+                    isLiking={likingIds.has(project._id)}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
         </div>
       </div>
-    </>
+    </Layout>
   );
 };
 

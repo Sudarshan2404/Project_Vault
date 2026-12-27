@@ -18,7 +18,10 @@ const projectSchema = z.object({
 export const getProject = async (req, res) => {
   try {
     const projectId = req.params.projectId;
-    const project = await Projects.findById(projectId);
+    const project = await Projects.findById(projectId).populate(
+      "author",
+      "username name avtar",
+    );
 
     if (!project) {
       return res
@@ -58,7 +61,10 @@ export const addProject = async (req, res) => {
 
 export const getAllProjects = async (req, res) => {
   try {
-    const Allprojects = await Projects.find();
+    const Allprojects = await Projects.find().populate(
+      "author",
+      "username name avtar",
+    );
     if (Allprojects.length === 0) {
       return res
         .status(200)

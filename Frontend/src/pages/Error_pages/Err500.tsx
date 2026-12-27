@@ -1,29 +1,33 @@
-import React, { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../api/axios";
-import Loader from "../../components/Loader";
 
 export default function VaultError500() {
   const [retry, setRetry] = useState(false);
+  const [status, setStatus] = useState<string | null>(null);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    handleRetry();
-  },[])
-
-  const handleRetry = async () => {
+  const handleRetry = useCallback(async () => {
+    if (retry) return;
     setRetry(true);
+    setStatus(null);
     try {
       await api.get("/ping");
-      navigate("/"); // go home if backend is fine
+      navigate("/", { replace: true });
     } catch {
-      alert("Vault still offline.");
+      setStatus(
+        "Vault still offline. Check that the backend is running and try again.",
+      );
     } finally {
       setRetry(false);
     }
-  };
+  }, [navigate, retry]);
 
-
+  useEffect(() => {
+    handleRetry();
+    // Run once on mount to check if the backend is back online.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-[#0A0A0A] text-gray-300 font-mono relative overflow-hidden">
@@ -44,15 +48,8 @@ export default function VaultError500() {
         data. <br /> Our engineers have been notified.
       </p>
 
-      {/* Retry Button */}
-      {/* <button
-        onClick={handleRetry}
-        className="mt-4 border cursor-pointer border-blue-500/50 text-blue-300 hover:text-black hover:bg-blue-400 px-6 py-3 rounded-xl text-sm font-semibold tracking-wide transition-all duration-300"
-      >
-        Retry Boot Sequence
-      </button> */}
-
       <button
+        type="button"
         onClick={handleRetry}
         disabled={retry}
         className={`mt-4 border cursor-pointer border-blue-500/50 px-6 py-3 rounded-xl text-sm font-semibold tracking-wide transition-all duration-300 ${
@@ -63,6 +60,10 @@ export default function VaultError500() {
       >
         {retry ? "Rebooting Vault Core..." : "Retry Boot Sequence"}
       </button>
+
+      {status && (
+        <p className="mt-4 text-center text-sm text-red-400">{status}</p>
+      )}
 
       {/* Footer line */}
       <p className="mt-10 text-xs text-gray-600">

@@ -1,24 +1,12 @@
 import { createContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import api from "../api/axios";
-
-type User = {
-  email?: string;
-  username: string;
-  name?: string;
-  password: string;
-  bio: string;
-  followers: [];
-  following: [];
-  avtar: string;
-};
+import type { ProfileResponse, User } from "../types";
 
 interface AuthcontextType {
   user: User | null;
   loading: boolean;
   fetchUser: () => Promise<void>;
-  // login: (user: User) => Promise<void>;
-  // register: (user: User) => Promise<void>;
   isAuthenticated: boolean;
   logout: () => Promise<void>;
 }
@@ -33,7 +21,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const fetchUser = async () => {
     try {
       setIsLoading(true);
-      const res = await api.get("/users/profile", { withCredentials: true });
+      const res = await api.get<ProfileResponse>("/users/profile", {
+        withCredentials: true,
+      });
+      if (!res.data.status || !res.data.user) {
+        throw new Error("Not authenticated");
+      }
       setUser(res.data.user);
       setIsAuthenticated(true);
     } catch {
@@ -48,26 +41,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     fetchUser();
   }, []);
 
-  // const login = async (user: User) => {
-  //   await api.post("/auth/login", {
-  //     username: user.username,
-  //     password: user.password,
-  //   });
-  //   await fetchUser();
-  // };
-
-  // const register = async (user: User) => {
-  //   await api.post("/auth/register", {
-  //     username: user.username,
-  //     password: user.password,
-  //     name: user.name,
-  //     email: user.email,
-  //   });
-  // };
-
   const logout = async () => {
-    await api.post("/auth/logout");
-    setUser(null);
+    try {
+      await api.post("/auth/logout");
+    } finally {
+      setUser(null);
+      setIsAuthenticated(false);
+    }
   };
 
   return (

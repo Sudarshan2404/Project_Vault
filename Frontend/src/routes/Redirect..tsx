@@ -6,10 +6,14 @@ const RedirectRoute = () => {
   const { isAuthenticated, loading } = useAuth();
 
   if (loading) {
-    return <Loader message="Loading..." color="border-green-500" />;
+    return <Loader fullscreen message="Loading..." color="border-green-500" />;
   }
 
-  return isAuthenticated ? <Navigate to="/" replace /> : <Outlet />;
+  return isAuthenticated ? (
+    <Navigate to="/" replace />
+  ) : (
+    <Outlet />
+  );
 };
 
 export default RedirectRoute;

@@ -10,6 +10,12 @@ const authMiddleware = async (req, res, next) => {
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    if (!decoded) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Token expired please login again" });
+    }
     const user = await User.findById(decoded.id);
 
     if (!user) return res.status(403).json({ message: "User not found" });

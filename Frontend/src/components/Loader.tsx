@@ -1,4 +1,4 @@
-import React from "react";
+import type { FC } from "react";
 
 type LoaderProps = {
   size?: number; // default: 40
@@ -7,7 +7,7 @@ type LoaderProps = {
   fullscreen?: boolean;
 };
 
-const Loader: React.FC<LoaderProps> = ({
+const Loader: FC<LoaderProps> = ({
   size = 40,
   color = "border-blue-500",
   message,
@@ -15,11 +15,11 @@ const Loader: React.FC<LoaderProps> = ({
 }) => {
   const spinnerClasses = `animate-spin rounded-full border-4 border-t-transparent ${color}`;
   const wrapperClasses = fullscreen
-    ? "fixed inset-0 flex flex-col items-center justify-center bg-black/5 z-50"
-    : "flex flex-col items-center justify-center";
+    ? "fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#01001F]/80 backdrop-blur-sm"
+    : "flex w-full flex-col items-center justify-center py-16";
 
   return (
-    <div className="flex w-[100vw] h-screen justify-center items-center">
+    <div className={fullscreen ? "" : "flex w-full justify-center"}>
       <div className={wrapperClasses}>
         <div
           className={spinnerClasses}
@@ -29,9 +29,7 @@ const Loader: React.FC<LoaderProps> = ({
           }}
         />
         {message && (
-          <p className="mt-2 text-sm text-gray-700 dark:text-gray-300">
-            {message}
-          </p>
+          <p className="mt-3 text-sm text-gray-300 Roboto">{message}</p>
         )}
       </div>
     </div>

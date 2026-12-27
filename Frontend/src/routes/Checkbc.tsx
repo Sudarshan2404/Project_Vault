@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api/axios";
+import Loader from "../components/Loader";
 
-const CheckBc = ({ children }: { children: React.ReactNode }) => {
+const CheckBc = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
@@ -11,8 +13,8 @@ const CheckBc = ({ children }: { children: React.ReactNode }) => {
       try {
         const res = await api.get("/ping");
         if (res.status !== 200) {
-          return navigate("/500");
-        } 
+          navigate("/500");
+        }
       } catch (err) {
         console.error("Internal server error:", err);
         navigate("/500");
@@ -24,7 +26,13 @@ const CheckBc = ({ children }: { children: React.ReactNode }) => {
     checkBackend();
   }, [navigate]);
 
-  if (loading) return <div>Checking backend...</div>;
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#01001F]">
+        <Loader message="Checking backend..." color="border-[#6b6ef0]" />
+      </div>
+    );
+  }
 
   return <>{children}</>;
 };
