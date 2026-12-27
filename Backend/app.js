@@ -24,7 +24,7 @@ app.use(
   cors({
     origin: [
       "http://localhost:5173",
-      "https://projectvault-seven-jade.vercel.app/",
+      "https://projectvault-seven-jade.vercel.app",
     ],
     credentials: true,
   }),
