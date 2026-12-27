@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import novice from "../assets/Banners/NOVICE.png";
+import novice from "../assets/Banners/Novice.png";
 import Layout from "../components/Layout";
 import Loader from "../components/Loader";
 import ProjectCard from "../components/ProjectCard";
