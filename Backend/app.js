@@ -54,12 +54,3 @@ app.use("/api/updateprofile", updateProfileRoutes);
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);
 });
-
-const options = {
-  key: fs.readFileSync("./certs/server.key"),
-  cert: fs.readFileSync("./certs/server.cert"),
-};
-
-// https.createServer(options, app).listen(port, () => {
-//   console.log(`Server running on https://192.168.0.100:${port}`);
-// });
