@@ -4,9 +4,12 @@ import novice from "../assets/Banners/Novice.png";
 import Layout from "../components/Layout";
 import Loader from "../components/Loader";
 import ProjectCard from "../components/ProjectCard";
+import FollowListModal, {
+  type FollowListTab,
+} from "../components/FollowListModal";
 import useAuth from "../hooks/Useauth";
 import useProjects from "../hooks/useProjects";
-import { DEFAULT_AVATAR, handleImageError } from "../lib/utils";
+import { DEFAULT_AVATAR, formatCount, handleImageError } from "../lib/utils";
 
 const Profile = () => {
   const { user } = useAuth();
@@ -19,6 +22,7 @@ const Profile = () => {
     fetchProjects,
   } = useProjects();
   const [seepp, setSeepp] = useState(false);
+  const [listTab, setListTab] = useState<FollowListTab | null>(null);
 
   const avatar = user?.avtar?.trim() || DEFAULT_AVATAR;
   const followersCount = user?.followers?.length ?? 0;
@@ -43,6 +47,18 @@ const Profile = () => {
 
   return (
     <Layout>
+      {listTab && user?._id && (
+        <FollowListModal
+          key={listTab}
+          userId={user._id}
+          username={user.username}
+          tab={listTab}
+          followersCount={followersCount}
+          followingCount={followingCount}
+          onClose={() => setListTab(null)}
+        />
+      )}
+
       {seepp && (
         <div
           className="fixed inset-0 z-[60] flex items-center justify-center p-6"
@@ -149,22 +165,32 @@ const Profile = () => {
                   Projects
                 </span>
               </div>
-              <div className="flex items-baseline gap-1.5">
+              <button
+                type="button"
+                onClick={() => setListTab("followers")}
+                className="flex items-baseline gap-1.5 rounded-md transition-colors hover:opacity-80"
+                aria-label="View your followers"
+              >
                 <span className="Roboto text-xl font-semibold text-white md:text-2xl">
-                  {followersCount}
+                  {formatCount(followersCount)}
                 </span>
                 <span className="text-sm font-semibold text-[#6f73e8] md:text-base">
                   followers
                 </span>
-              </div>
-              <div className="flex items-baseline gap-1.5">
+              </button>
+              <button
+                type="button"
+                onClick={() => setListTab("following")}
+                className="flex items-baseline gap-1.5 rounded-md transition-colors hover:opacity-80"
+                aria-label="View users you follow"
+              >
                 <span className="Roboto text-xl font-semibold text-white md:text-2xl">
-                  {followingCount}
+                  {formatCount(followingCount)}
                 </span>
                 <span className="text-sm font-semibold text-[#6f73e8] md:text-base">
                   following
                 </span>
-              </div>
+              </button>
             </div>
           </div>
 

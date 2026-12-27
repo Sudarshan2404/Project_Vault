@@ -23,18 +23,36 @@ export const gettargetUser = async (req, res) => {
     const currentUserid = req.user.id;
     const targetuserId = req.params.targetuserId;
 
+    if (!mongoose.isValidObjectId(targetuserId)) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid user id" });
+    }
+
     const currentUser = await User.findById(currentUserid).select("following");
-    const targetUser = await User.findById(targetuserId);
+    const targetUser = await User.findById(targetuserId).select(
+      "-email -password",
+    );
+
+    if (!currentUser) {
+      return res
+        .status(401)
+        .json({ success: false, message: "Current user not found" });
+    }
 
     if (!targetUser) {
-      res.status(400).json({
+      return res.status(404).json({
         success: false,
         message: "The requested user dont exist",
       });
     }
 
-    const isFollowing = currentUser.following.includes(targetuserId);
-    const isTargetfollowing = targetUser.following.includes(currentUserid);
+    const isFollowing = currentUser.following.some(
+      (id) => id.toString() === targetuserId,
+    );
+    const isTargetfollowing = targetUser.following.some(
+      (id) => id.toString() === currentUserid,
+    );
 
     res.status(200).json({
       success: true,
@@ -54,6 +72,12 @@ export const toggleFollow = async (req, res) => {
     const userId = req.user.id;
     const targetuserId = req.params.targetuserId;
 
+    if (!mongoose.isValidObjectId(targetuserId)) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid user id" });
+    }
+
     if (userId === targetuserId) {
       return res
         .status(405)
@@ -65,32 +89,43 @@ export const toggleFollow = async (req, res) => {
       "followers"
     );
 
-    console.log(userfollowing);
-    const isfollowing = userfollowing.following.includes(targetuserId);
+    if (!userfollowing || !targetfollowers) {
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found" });
+    }
+
+    const isfollowing = userfollowing.following.some(
+      (id) => id.toString() === targetuserId
+    );
 
     if (isfollowing) {
-      userfollowing = userfollowing.following.filter(
+      userfollowing.following = userfollowing.following.filter(
         (id) => id.toString() !== targetuserId
       );
-      targetfollowers = targetfollowers.followers.filter(
+      targetfollowers.followers = targetfollowers.followers.filter(
         (id) => id.toString() !== userId
       );
-      userfollowing.save();
-      targetfollowers.save();
+      await userfollowing.save();
+      await targetfollowers.save();
 
-      return res
-        .status(200)
-        .json({ success: true, message: "unfollowed user successfully" });
+      return res.status(200).json({
+        success: true,
+        following: false,
+        message: "unfollowed user successfully",
+      });
     }
 
     userfollowing.following.push(targetuserId);
     targetfollowers.followers.push(userId);
-    userfollowing.save();
-    targetfollowers.save();
+    await userfollowing.save();
+    await targetfollowers.save();
 
-    res
-      .status(200)
-      .json({ success: true, message: "Followed the user successfully" });
+    res.status(200).json({
+      success: true,
+      following: true,
+      message: "Followed the user successfully",
+    });
   } catch (error) {
     console.error("Error while following or unfollowing user", error.message);
     res.status(500).json({ success: false, message: "Internal server error" });
@@ -100,6 +135,12 @@ export const toggleFollow = async (req, res) => {
 export const getfollowers = async (req, res) => {
   try {
     const id = req.params.userid;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid user id" });
+    }
 
     const user = await User.findById(id).populate(
       "followers",
@@ -113,7 +154,7 @@ export const getfollowers = async (req, res) => {
     }
 
     res.status(200).json({
-      succes: true,
+      success: true,
       message: "User found successfully",
       followers: user.followers,
     });
@@ -127,6 +168,12 @@ export const getfollowing = async (req, res) => {
   try {
     const id = req.params.userid;
 
+    if (!mongoose.isValidObjectId(id)) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid user id" });
+    }
+
     const user = await User.findById(id).populate(
       "following",
       "_id name username avtar"
@@ -138,15 +185,12 @@ export const getfollowing = async (req, res) => {
         .json({ success: false, message: "User not found" });
     }
 
-    if (user.following.length === 0) {
-      return res
-        .status(200)
-        .json({ success: true, message: "No Following found" });
-    }
-
     res.status(200).json({
-      succes: true,
-      message: "User found successfully",
+      success: true,
+      message:
+        user.following.length === 0
+          ? "No Following found"
+          : "User found successfully",
       following: user.following,
     });
   } catch (error) {

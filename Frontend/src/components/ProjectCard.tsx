@@ -29,20 +29,31 @@ const ProjectCard = ({
   return (
     <article className="flex h-full flex-col rounded-2xl border border-[#343346] bg-[#262532] p-4 shadow-lg transition-colors hover:border-[#46456a] md:p-5">
       <header className="flex items-center gap-3">
-        <img
-          className="h-9 w-9 rounded-full border border-[#4345A6] object-cover"
-          src={author?.avtar || DEFAULT_AVATAR}
-          onError={handleImageError}
-          alt={author?.name || "Project author"}
-        />
-        <div className="min-w-0">
-          <h2 className="truncate text-[14px] font-semibold text-white">
-            {author?.name || "Unknown builder"}
-          </h2>
-          <h4 className="truncate text-[12px] text-gray-400">
-            {author?.username ? `@${author.username}` : ""}
-          </h4>
-        </div>
+        <Link
+          to={author ? `/user/${author._id}` : "#"}
+          className="group flex min-w-0 items-center gap-3"
+          onClick={(event) => {
+            if (!author) event.preventDefault();
+          }}
+          aria-label={
+            author ? `View ${author.name}'s profile` : "Unknown builder"
+          }
+        >
+          <img
+            className="h-9 w-9 shrink-0 rounded-full border border-[#4345A6] object-cover"
+            src={author?.avtar || DEFAULT_AVATAR}
+            onError={handleImageError}
+            alt={author?.name || "Project author"}
+          />
+          <div className="min-w-0">
+            <h2 className="truncate text-[14px] font-semibold text-white transition-colors group-hover:text-[#9b9ef5]">
+              {author?.name || "Unknown builder"}
+            </h2>
+            <h4 className="truncate text-[12px] text-gray-400">
+              {author?.username ? `@${author.username}` : ""}
+            </h4>
+          </div>
+        </Link>
         {project.createdAt && (
           <span className="ml-auto shrink-0 text-[11px] text-gray-500">
             {formatDate(project.createdAt)}

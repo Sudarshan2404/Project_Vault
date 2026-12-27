@@ -74,3 +74,31 @@ export interface PublicUserResponse {
   message: string;
   targetuser: PublicUser;
 }
+
+export interface PublicProfileUser extends PublicUser {
+  bio?: string;
+  followers: string[];
+  following: string[];
+  createdate?: string;
+}
+
+export interface TargetUserResponse {
+  success: boolean;
+  message: string;
+  targetuser: PublicProfileUser;
+  userfollowing: boolean;
+  userfollower: boolean;
+}
+
+export interface ToggleFollowResponse {
+  success: boolean;
+  message: string;
+  following?: boolean;
+}
+
+export interface FollowListResponse {
+  success: boolean;
+  message: string;
+  followers?: PublicUser[];
+  following?: PublicUser[];
+}

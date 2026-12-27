@@ -159,20 +159,31 @@ const ProjectDetail = () => {
           <article className="mt-4">
             <header>
               <div className="flex flex-wrap items-center gap-3">
-                <img
-                  src={author?.avtar || DEFAULT_AVATAR}
-                  onError={handleImageError}
-                  alt={author?.name || "Project author"}
-                  className="h-11 w-11 rounded-full border border-[#4345A6] object-cover"
-                />
-                <div className="min-w-0">
-                  <h2 className="truncate text-sm font-semibold text-white">
-                    {author?.name || "Unknown builder"}
-                  </h2>
-                  <p className="truncate text-xs text-gray-400">
-                    {author?.username ? `@${author.username}` : ""}
-                  </p>
-                </div>
+                <Link
+                  to={author ? `/user/${author._id}` : "#"}
+                  onClick={(event) => {
+                    if (!author) event.preventDefault();
+                  }}
+                  className="group flex min-w-0 items-center gap-3"
+                  aria-label={
+                    author ? `View ${author.name}'s profile` : "Unknown builder"
+                  }
+                >
+                  <img
+                    src={author?.avtar || DEFAULT_AVATAR}
+                    onError={handleImageError}
+                    alt={author?.name || "Project author"}
+                    className="h-11 w-11 shrink-0 rounded-full border border-[#4345A6] object-cover"
+                  />
+                  <div className="min-w-0">
+                    <h2 className="truncate text-sm font-semibold text-white transition-colors group-hover:text-[#9b9ef5]">
+                      {author?.name || "Unknown builder"}
+                    </h2>
+                    <p className="truncate text-xs text-gray-400">
+                      {author?.username ? `@${author.username}` : ""}
+                    </p>
+                  </div>
+                </Link>
                 {project.createdAt && (
                   <span className="ml-auto text-xs text-gray-500">
                     {formatDate(project.createdAt)}
@@ -311,22 +322,33 @@ const ProjectDetail = () => {
                   <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-400">
                     Built by
                   </h2>
-                  <div className="mt-3 flex items-center gap-3">
+                  <Link
+                    to={author ? `/user/${author._id}` : "#"}
+                    onClick={(event) => {
+                      if (!author) event.preventDefault();
+                    }}
+                    className="group mt-3 flex items-center gap-3"
+                    aria-label={
+                      author
+                        ? `View ${author.name}'s profile`
+                        : "Unknown builder"
+                    }
+                  >
                     <img
                       src={author?.avtar || DEFAULT_AVATAR}
                       onError={handleImageError}
                       alt={author?.name || "Project author"}
-                      className="h-10 w-10 rounded-full border border-[#4345A6] object-cover"
+                      className="h-10 w-10 shrink-0 rounded-full border border-[#4345A6] object-cover"
                     />
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-white">
+                      <p className="truncate text-sm font-semibold text-white transition-colors group-hover:text-[#9b9ef5]">
                         {author?.name || "Unknown builder"}
                       </p>
                       <p className="truncate text-xs text-gray-400">
                         {author?.username ? `@${author.username}` : ""}
                       </p>
                     </div>
-                  </div>
+                  </Link>
                 </section>
               </aside>
             </div>

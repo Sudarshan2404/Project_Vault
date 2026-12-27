@@ -12,6 +12,7 @@ import Profile from "./pages/Profile.tsx";
 import Avtar_bio from "./pages/Avtar_bio.tsx";
 import CreateProject from "./pages/CreateProject.tsx";
 import ProjectDetail from "./pages/ProjectDetail.tsx";
+import PublicProfile from "./pages/PublicProfile.tsx";
 
 const App = () => {
   return (
@@ -26,6 +27,7 @@ const App = () => {
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/profile/edit" element={<Avtar_bio />} />
+          <Route path="/user/:userId" element={<PublicProfile />} />
           <Route path="/Avtar" element={<Avtar_bio />} />
           <Route path="/projects/new" element={<CreateProject />} />
           <Route path="/project/:projectId" element={<ProjectDetail />} />
