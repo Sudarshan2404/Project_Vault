@@ -288,8 +288,8 @@ const PublicProfile = () => {
                     >
                       {followBusy
                         ? isFollowing
-                          ? "Unfollowing..."
-                          : "Following..."
+                          ? "Following..."
+                          : "Unfollowing..."
                         : isFollowing
                           ? "Unfollow"
                           : "Follow"}
@@ -379,29 +379,31 @@ const PublicProfile = () => {
                   </div>
                 )}
 
-                {!projectsLoading && !projectsError && profileProjects.length === 0 && (
-                  <div className="mt-6 flex flex-col items-center rounded-2xl border border-dashed border-[#343346] bg-[#14132b] px-6 py-12 text-center">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#4345A6]/20 text-xl">
-                      📦
+                {!projectsLoading &&
+                  !projectsError &&
+                  profileProjects.length === 0 && (
+                    <div className="mt-6 flex flex-col items-center rounded-2xl border border-dashed border-[#343346] bg-[#14132b] px-6 py-12 text-center">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#4345A6]/20 text-xl">
+                        📦
+                      </div>
+                      <h3 className="mt-3 text-lg font-semibold text-white">
+                        No projects yet
+                      </h3>
+                      <p className="mt-1 max-w-sm text-sm text-gray-400">
+                        {isOwnProfile
+                          ? "Share your first project so others can discover what you're building."
+                          : `${profile.name} hasn't shared any projects yet.`}
+                      </p>
+                      {isOwnProfile && (
+                        <Link
+                          to="/projects/new"
+                          className="mt-4 rounded-xl bg-[#4345A6] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#4f52c4]"
+                        >
+                          Share a project
+                        </Link>
+                      )}
                     </div>
-                    <h3 className="mt-3 text-lg font-semibold text-white">
-                      No projects yet
-                    </h3>
-                    <p className="mt-1 max-w-sm text-sm text-gray-400">
-                      {isOwnProfile
-                        ? "Share your first project so others can discover what you're building."
-                        : `${profile.name} hasn't shared any projects yet.`}
-                    </p>
-                    {isOwnProfile && (
-                      <Link
-                        to="/projects/new"
-                        className="mt-4 rounded-xl bg-[#4345A6] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#4f52c4]"
-                      >
-                        Share a project
-                      </Link>
-                    )}
-                  </div>
-                )}
+                  )}
 
                 {!projectsLoading &&
                   !projectsError &&
