@@ -22,7 +22,10 @@ connectDB();
 app.use(Express.json());
 app.use(
   cors({
-    origin: ["http://localhost:5173", "http://192.168.0.100:5173"],
+    origin: [
+      "http://localhost:5173",
+      "https://projectvault-seven-jade.vercel.app/",
+    ],
     credentials: true,
   }),
 );
