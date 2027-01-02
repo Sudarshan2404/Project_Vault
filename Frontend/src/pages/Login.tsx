@@ -214,7 +214,11 @@ const Login = () => {
                       minLength={6}
                     />
                   </div>
-                  <button type="submit" disabled={submitting} className={buttonClass}>
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className={buttonClass}
+                  >
                     {submitting ? "Creating account..." : "Sign up"}
                   </button>
                 </form>
@@ -257,13 +261,17 @@ const Login = () => {
                       Forgot Password?
                     </button>
                   </div>
-                  <button type="submit" disabled={submitting} className={buttonClass}>
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className={buttonClass}
+                  >
                     {submitting ? "Logging in..." : "Login"}
                   </button>
                 </form>
               )}
 
-              <div className="flex gap-2.5 items-center justify-center mt-8 mb-2">
+              {/* <div className="flex gap-2.5 items-center justify-center mt-8 mb-2">
                 <button
                   type="button"
                   className="cursor-pointer"
@@ -288,10 +296,10 @@ const Login = () => {
                     alt="Github Logo"
                   />
                 </button>
-              </div>
+              </div> */}
 
               {toregister ? (
-                <h3 className="text-[16px] text-white text-center">
+                <h3 className="text-[16px] text-white text-center mt-4">
                   Already have an account?{" "}
                   <span className="text-[#4345A6] text-[14px] cursor-pointer font-extrabold underline underline-offset-2 decoration-[#4345A6]">
                     <button
@@ -304,7 +312,7 @@ const Login = () => {
                   </span>
                 </h3>
               ) : (
-                <h3 className="text-[16px] text-white text-center">
+                <h3 className="text-[16px] text-white text-center mt-4">
                   Don't have an account?{" "}
                   <span className="text-[#4345A6] text-[14px] cursor-pointer font-extrabold underline underline-offset-2 decoration-[#4345A6]">
                     <button
